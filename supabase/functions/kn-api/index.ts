@@ -114,7 +114,7 @@ async function rateLimit(bucket, req, maxCount, windowSeconds) {
   await audit(null, "RATE_LIMIT_BUCKET", "rate_limit", null, null, { bucket }, req);
 }
 async function audit(userId, action, entityType, entityId, oldData, newData, req) {
-  const ip = clean((req.headers.get("x-forwarded-for") || "").split(",")[0], 80);
+  const ip = clean(req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0], 80);
   const { error } = await db.from("audit_logs").insert({
     user_id: userId, action, entity_type: entityType, entity_id: entityId,
     old_data: oldData || null, new_data: newData || null,

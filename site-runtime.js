@@ -59,8 +59,35 @@
         email.textContent = footer.email.trim();
       }
       if (footer.email_label) updateText(".footer-contact-label", footer.email_label);
-      const pages = result.data.pages || {};
-      const home = pages.homepage || {};
+      pageSettings = result.data.pages || {};
+      applyCurrentPage();
+      const navigation = settings.navigation || {};
+      const navKeys = ["program", "activities", "donation", "about"];
+      const navLinks = document.querySelectorAll(".main-nav a");
+      navKeys.forEach((key, index) => {
+        const item = navigation[key];
+        const link = navLinks[index];
+        if (!item || !link) return;
+        if (typeof item.label === "string") link.textContent = item.label;
+        const allowedRoutes = new Set(["#/program", "#/aktivitas", "#/donasi", "#/tentang"]);
+        if (typeof item.href === "string" && allowedRoutes.has(item.href)) link.href = item.href;
+      });
+      const layout = settings.layout || {};
+      if (Number.isFinite(Number(layout.content_width))) setVar("--content", Math.max(760, Math.min(1500, Number(layout.content_width))) + "px");
+      if (Number.isFinite(Number(layout.header_height))) setVar("--header-height", Math.max(64, Math.min(132, Number(layout.header_height))) + "px");
+    } catch (error) {
+      console.warn("Konfigurasi Kita Nyala belum dapat dimuat dari backend.", error);
+    }
+  }
+
+  let pageSettings = {};
+  function applyCurrentPage() {
+    const raw = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const route = raw[0] || "homepage";
+    const keyMap = { "": "homepage", "tentang": "about", "program": "program", "donasi": "donation", "relawan": "volunteer", "aktivitas": "activities", "cerita": "stories", "dashboard": "dashboard" };
+    const key = keyMap[route] || route;
+    if (key === "homepage") {
+      const home = pageSettings.homepage || {};
       const hero = home.hero || {};
       const intro = home.intro || {};
       const closing = home.closing || {};
@@ -71,10 +98,20 @@
       updateText(".intro-statement", intro.statement);
       updateText(".closing-cta h2", closing.title);
       updateText(".closing-cta p", closing.lead);
-    } catch (error) {
-      console.warn("Konfigurasi Kita Nyala belum dapat dimuat dari backend.", error);
+      return;
+    }
+    const page = pageSettings[key] || {};
+    const rootPage = document.querySelector("#app .page-view");
+    if (!rootPage) return;
+    updateText("#app .page-view .eyebrow", page.kicker || page.eyebrow);
+    updateText("#app .page-view h1", page.title);
+    updateText("#app .page-view > .page-lead", page.lead);
+    if (page.hero && typeof page.hero === "object") {
+      updateText("#app .page-view h1", page.hero.title);
+      updateText("#app .page-view > .page-lead", page.hero.lead);
     }
   }
+  window.addEventListener("hashchange", () => window.setTimeout(applyCurrentPage, 0));
 
   async function loadPrograms() {
     try {

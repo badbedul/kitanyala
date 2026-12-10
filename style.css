@@ -124,9 +124,19 @@ img { display: block; max-width: 100%; }
 
 /* Footer */
 .site-footer { padding: 57px max(5.5%, calc((100vw - var(--content))/2 + 38px)) 20px; background: var(--paper-light); }
-.social-col { min-width: 0; }
-.social-col > a { margin-top: 2px; }
-.social-col a span { color: var(--green); font-size: 10px; }
+.social-col { min-width: 0; gap: 10px; }
+.social-col .social-link { display: flex; align-items: center; gap: 10px; width: 100%; color: var(--ink); font-size: 11px; transition: color .2s ease, transform .2s ease; }
+.social-col .social-link:hover { color: var(--green); transform: translateX(2px); }
+.social-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; color: var(--green-dark); background: var(--green-pale); }
+.social-icon svg { display: block; width: 17px; height: 17px; }
+.social-label { flex: 1; }
+.social-arrow { color: var(--muted); font-size: 12px; }
+.footer-contact { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; padding-top: 12px; border-top: 1px solid var(--line); }
+.footer-contact-label { color: var(--muted); font-size: 9px; }
+.social-col .footer-contact a { color: var(--ink); font-size: 10px; }
+.social-col .footer-join { display: inline-flex; align-items: center; gap: 8px; margin-top: 3px; color: var(--green); font-size: 10px; font-weight: 700; }
+.social-col .footer-join span { font-size: 14px; transition: transform .2s ease; }
+.social-col .footer-join:hover span { transform: translateX(3px); }
 .footer-main { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr; gap: 35px; padding-bottom: 45px; }
 .brand-footer { margin-bottom: 15px; }
 .footer-brand-block p { color: var(--muted); font-size: 10px; line-height: 1.8; }

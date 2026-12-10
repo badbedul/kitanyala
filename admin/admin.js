@@ -90,6 +90,13 @@ function themeForm() {
     brand:{site_name:$("brandName").value.trim(),logo_url:$("logoUrl").value.trim()},
     colors:{primary:$("primaryColor").value,dark:$("darkColor").value,surface:$("surfaceColor").value,text:$("textColor").value,pale:"#e4eadf",muted:"#68746b"},
     typography:{heading:$("headingFont").value.trim(),body:$("bodyFont").value.trim()},
+    layout:{content_width:Number($("contentWidth").value),header_height:Number($("headerHeight").value),mobile_header_height:Number($("mobileHeaderHeight").value)},
+    navigation:{
+      program:{label:$("navProgram").value.trim(),href:"#/program"},
+      activities:{label:$("navActivities").value.trim(),href:"#/aktivitas"},
+      donation:{label:$("navDonation").value.trim(),href:"#/donasi"},
+      about:{label:$("navAbout").value.trim(),href:"#/tentang"}
+    },
     footer:{instagram:$("instagramUrl").value.trim(),tiktok:$("tiktokUrl").value.trim(),whatsapp:$("whatsappUrl").value.trim(),email:$("csEmail").value.trim(),email_label:"Email CS"}
   };
 }
@@ -99,6 +106,10 @@ function fillTheme(settings,theme) {
   $("primaryColor").value=colors.primary||"#127c2a";$("darkColor").value=colors.dark||"#123f2a";
   $("surfaceColor").value=colors.surface||"#fbfaf6";$("textColor").value=colors.text||"#1e3026";
   $("headingFont").value=fonts.heading||"DM Serif Display";$("bodyFont").value=fonts.body||"Manrope";
+  const layout=settings.layout||{},navigation=settings.navigation||{};
+  $("contentWidth").value=layout.content_width||1180;$("headerHeight").value=layout.header_height||104;$("mobileHeaderHeight").value=layout.mobile_header_height||90;
+  $("navProgram").value=navigation.program?.label||"Program";$("navActivities").value=navigation.activities?.label||"Aktivitas";
+  $("navDonation").value=navigation.donation?.label||"Donasi";$("navAbout").value=navigation.about?.label||"Tentang kami";
   $("instagramUrl").value=footer.instagram||"https://www.instagram.com/kita.nyala/";
   $("tiktokUrl").value=footer.tiktok||"https://www.tiktok.com/@kita.nyala";
   $("whatsappUrl").value=footer.whatsapp||"https://wa.me/6281333007584";

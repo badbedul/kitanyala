@@ -75,6 +75,7 @@
       const layout = settings.layout || {};
       if (Number.isFinite(Number(layout.content_width))) setVar("--content", Math.max(760, Math.min(1500, Number(layout.content_width))) + "px");
       if (Number.isFinite(Number(layout.header_height))) setVar("--header-height", Math.max(64, Math.min(132, Number(layout.header_height))) + "px");
+      if (Number.isFinite(Number(layout.mobile_header_height))) setVar("--mobile-header-height", Math.max(64, Math.min(110, Number(layout.mobile_header_height))) + "px");
     } catch (error) {
       console.warn("Konfigurasi Kita Nyala belum dapat dimuat dari backend.", error);
     }

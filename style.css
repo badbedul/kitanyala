@@ -11,7 +11,7 @@
   --rust: #c75b3d;
   --serif: "DM Serif Display", Georgia, serif;
   --sans: "Manrope", Arial, sans-serif;
-  --content: 1180px;
+  --content: 1180px; --header-height: 104px; --mobile-header-height: 90px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -19,7 +19,7 @@ body { margin: 0; color: var(--ink); background: var(--paper-light); font-family
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
 img { display: block; max-width: 100%; }
-.site-header { height: 104px; padding: 0 max(5.5%, calc((100vw - var(--content))/2)); display: flex; align-items: center; justify-content: space-between; gap: 28px; background: var(--paper-light); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.site-header { height: var(--header-height, 104px); padding: 0 max(5.5%, calc((100vw - var(--content))/2)); display: flex; align-items: center; justify-content: space-between; gap: 28px; background: var(--paper-light); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .brand { display: inline-flex; align-items: center; justify-content: center; width: 96px; min-width: 96px; flex-shrink: 0; }
 .brand-logo { display: block; width: 92px; height: 100px; max-width: none; object-fit: contain; image-rendering: auto; }
 .brand-footer .brand-logo { width: 132px; height: 144px; max-width: none; }
@@ -178,7 +178,7 @@ img { display: block; max-width: 100%; }
   .story-section { padding-right: 5%; padding-left: 5%; }
 }
 @media (max-width: 650px) {
-  .site-header { height: 90px; padding: 0 5%; }
+  .site-header { height: var(--mobile-header-height, 90px); padding: 0 5%; }
   .brand { width: 74px; min-width: 74px; }
   .brand-logo { width: 72px; height: 78px; max-width: none; }
   .brand-footer .brand-logo { width: 100px; height: 110px; max-width: none; }

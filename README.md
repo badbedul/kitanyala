@@ -45,3 +45,8 @@ Langkah satu kali di GitHub:
 Alamat situs setelah deployment berhasil: `https://badbedul.github.io/kitanyala/`.
 
 Jika deployment belum berjalan setelah Pages diaktifkan, jalankan workflow melalui **Actions → Deploy Kita Nyala to GitHub Pages → Run workflow**.
+
+
+## Identitas visual
+- `assets/kita-nyala-logo.jpg` — logo resmi untuk header dan footer.
+- Slot TikTok dan WhatsApp pada footer disiapkan; tautan final menunggu ID akun dan link chat resmi.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f1e8">
+  <meta name="theme-color" content="#127c2a">
   <meta name="description" content="Kita Nyala adalah ruang untuk menemukan kegiatan sosial, menjadi relawan, dan mendukung perubahan di sekitar kita.">
   <title>Kita Nyala — Bergerak dari Sekitar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +14,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#/" aria-label="Kita Nyala, beranda">
-      <span class="brand-mark">k.</span>
-      <span class="brand-name">kita nyala<span>ruang gerak sosial</span></span>
+      <img class="brand-logo" src="assets/kita-nyala-logo.jpg" alt="Logo Kita Nyala">
     </a>
 
     <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu" aria-expanded="false" aria-controls="mainNav">
@@ -148,9 +147,8 @@
   <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand-block">
-        <a class="brand brand-footer" href="#/">
-          <span class="brand-mark">k.</span>
-          <span class="brand-name">kita nyala<span>ruang gerak sosial</span></span>
+        <a class="brand brand-footer" href="#/" aria-label="Kita Nyala, beranda">
+          <img class="brand-logo" src="assets/kita-nyala-logo.jpg" alt="Logo Kita Nyala">
         </a>
         <p>Tempat bertemu, saling bantu,<br>dan mulai bergerak dari sekitar.</p>
       </div>
@@ -165,8 +163,10 @@
         <a href="#/tentang">Cerita kami</a>
         <a href="#/cerita">Cerita kegiatan</a>
       </div>
-      <div class="footer-col">
-        <b>Hubungi</b>
+      <div class="footer-col social-col" id="socialLinks">
+        <b>Ikuti &amp; hubungi</b>
+        <span class="social-pending" data-social-slot="tiktok"><strong>TikTok</strong><small>ID akun akan ditautkan</small></span>
+        <span class="social-pending" data-social-slot="whatsapp"><strong>WhatsApp</strong><small>Link chat akan ditautkan</small></span>
         <a href="mailto:halo@kitanyala.id">halo@kitanyala.id</a>
         <a href="#/register">Bergabung</a>
       </div>

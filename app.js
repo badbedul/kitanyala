@@ -1,0 +1,6 @@
+// Kita Nyala V1 frontend script
+const demoPrograms=[{category:'Pendidikan',title:'Ruang Belajar untuk Semua',location:'Bekasi'},{category:'Lingkungan',title:'Satu Aksi, Seribu Pohon',location:'Bogor'},{category:'Kemanusiaan',title:'Paket Hangat untuk Sesama',location:'Cianjur'}];
+const grid=document.querySelector('#programGrid');
+if(grid){grid.innerHTML=demoPrograms.map(p=>`<article class="program-card"><div class="program-body"><span class="category-tag">${p.category}</span><h3>${p.title}</h3><p>${p.location}</p><a href="#/donasi">Dukung program →</a></div></article>`).join('');}
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));button.classList.add('active');const selected=button.dataset.filter;const items=selected==='Semua'?demoPrograms:demoPrograms.filter(p=>p.category===selected);if(grid)grid.innerHTML=items.map(p=>`<article class="program-card"><div class="program-body"><span class="category-tag">${p.category}</span><h3>${p.title}</h3><p>${p.location}</p><a href="#/donasi">Dukung program →</a></div></article>`).join('');}));
+const menu=document.querySelector('#mobileMenu');if(menu)menu.addEventListener('click',()=>{const nav=document.querySelector('#mainNav');nav?.classList.toggle('open');});

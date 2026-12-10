@@ -19,10 +19,10 @@ body { margin: 0; color: var(--ink); background: var(--paper-light); font-family
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
 img { display: block; max-width: 100%; }
-.site-header { height: 82px; padding: 0 max(5.5%, calc((100vw - var(--content))/2)); display: flex; align-items: center; justify-content: space-between; gap: 28px; background: var(--paper-light); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
-.brand { display: inline-flex; align-items: center; gap: 0; flex-shrink: 0; }
-.brand-logo { display: block; width: auto; height: 72px; max-width: 72px; object-fit: contain; image-rendering: auto; }
-.brand-footer .brand-logo { height: 100px; max-width: 100px; }
+.site-header { height: 104px; padding: 0 max(5.5%, calc((100vw - var(--content))/2)); display: flex; align-items: center; justify-content: space-between; gap: 28px; background: var(--paper-light); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.brand { display: inline-flex; align-items: center; justify-content: center; width: 96px; min-width: 96px; flex-shrink: 0; }
+.brand-logo { display: block; width: 92px; height: 100px; max-width: none; object-fit: contain; image-rendering: auto; }
+.brand-footer .brand-logo { width: 132px; height: 144px; max-width: none; }
 .brand-mark { width: 39px; height: 39px; display: grid; place-items: center; background: var(--green); color: #fff; font: 700 23px var(--serif); border-radius: 50%; letter-spacing: -2px; padding: 0 3px 4px 0; }
 .brand-name { display: flex; flex-direction: column; gap: 2px; font: 800 16px var(--sans); letter-spacing: -.7px; line-height: 1; }
 .brand-name > span { color: var(--muted); font: 600 8px var(--sans); letter-spacing: 1px; text-transform: uppercase; }
@@ -168,16 +168,17 @@ img { display: block; max-width: 100%; }
   .story-section { padding-right: 5%; padding-left: 5%; }
 }
 @media (max-width: 650px) {
-  .site-header { height: 68px; padding: 0 5%; }
-  .brand-logo { height: 58px; max-width: 58px; }
-  .brand-footer .brand-logo { height: 90px; max-width: 90px; }
+  .site-header { height: 90px; padding: 0 5%; }
+  .brand { width: 74px; min-width: 74px; }
+  .brand-logo { width: 72px; height: 78px; max-width: none; }
+  .brand-footer .brand-logo { width: 100px; height: 110px; max-width: none; }
   .brand-name { font-size: 14px; }
   .header-actions { margin-left: auto; margin-right: 10px; }
   .header-actions .login-link { display: none; }
   .header-actions .button-small { min-height: 36px; padding: 0 10px; font-size: 8px; gap: 7px; }
   .mobile-menu { order: 3; width: 30px; height: 30px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 5px; border: 0; background: transparent; cursor: pointer; }
   .mobile-menu span { width: 20px; height: 1px; background: var(--ink); }
-  .main-nav { display: none; position: absolute; top: 68px; left: 0; right: 0; padding: 20px 6%; background: var(--paper-light); border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: 19px; }
+  .main-nav { display: none; position: absolute; top: 90px; left: 0; right: 0; padding: 20px 6%; background: var(--paper-light); border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: 19px; }
   .main-nav.open { display: flex; }
   .main-nav a { font-size: 12px; }
   .hero { display: flex; flex-direction: column; align-items: stretch; gap: 40px; padding: 52px 7% 48px; }

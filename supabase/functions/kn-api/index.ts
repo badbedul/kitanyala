@@ -293,10 +293,20 @@ async function route(req) {
     const result = await listRows("programs", url, ["PUBLISHED", "ACTIVE", "COMPLETED"]);
     const ids = result.data.map(x => x.id);
     if (ids.length) {
-      const { data: metrics, error } = await db.from("program_impact_metrics").select("*").in("program_id", ids);
-      if (error) throw error;
-      const map = new Map((metrics || []).map(x => [x.program_id, x]));
-      result.data = result.data.map(x => ({ ...x, impact:map.get(x.id) || null }));
+      const [metricsResult, campaignsResult] = await Promise.all([
+        db.from("program_impact_metrics").select("*").in("program_id", ids),
+        db.from("campaigns").select("id,program_id,title,slug,target_amount,status").in("program_id", ids)
+      ]);
+      if (metricsResult.error) throw metricsResult.error;
+      if (campaignsResult.error) throw campaignsResult.error;
+      const map = new Map((metricsResult.data || []).map(x => [x.program_id, x]));
+      const campaignMap = new Map();
+      for (const campaign of campaignsResult.data || []) {
+        const list = campaignMap.get(campaign.program_id) || [];
+        if (["PUBLISHED", "ACTIVE", "COMPLETED"].includes(campaign.status)) list.push(campaign);
+        campaignMap.set(campaign.program_id, list);
+      }
+      result.data = result.data.map(x => ({ ...x, impact:map.get(x.id) || null, campaigns:campaignMap.get(x.id) || [] }));
     }
     return json(req, 200, success(result));
   }

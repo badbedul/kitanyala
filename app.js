@@ -149,14 +149,14 @@ if (mobileMenu) {
   });
 }
 
-window.addEventListener("hashchange", () => {
-  renderRoute();
-
 window.KITA_NYALA_SET_PROGRAMS = function (rows) {
   if (!Array.isArray(rows) || !rows.length) return;
   programs.splice(0, programs.length, ...rows);
   renderRoute();
 };
+
+window.addEventListener("hashchange", () => {
+  renderRoute();
   const nav = document.getElementById("mainNav");
   if (nav) nav.classList.remove("open");
   if (mobileMenu) mobileMenu.setAttribute("aria-expanded", "false");

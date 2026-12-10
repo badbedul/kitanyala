@@ -490,8 +490,15 @@ async function route(req) {
     const { data,error } = await db.from("volunteer_profiles").insert({user_id:user.id,bio:clean(input.bio,2000)||null,city:clean(input.city,100)||null,availability:clean(input.availability,500)||null,birth_date:input.birth_date||null,gender:clean(input.gender,30)||null}).select("*").single();
     if (error && error.code === "23505") throw new ApiError(409,"VOLUNTEER_PROFILE_EXISTS","Profil relawan sudah dibuat.");
     if (error) throw error;
-    await audit(user.id,"VOLUNTEER_PROFILE_CREATED","volunteer_profile",data.id,null,data,req);
-    return json(req,201,success(data));
+    let created = data;
+    const complete = Boolean(data.bio && data.bio.trim().length >= 20 && data.city && data.birth_date && data.availability);
+    if (complete) {
+      const { data: promoted, error: promoteError } = await db.from("volunteer_profiles").update({status:"PROFILE_COMPLETE"}).eq("id",data.id).select("*").single();
+      if (promoteError) throw promoteError;
+      created = promoted;
+    }
+    await audit(user.id,"VOLUNTEER_PROFILE_CREATED","volunteer_profile",created.id,null,created,req);
+    return json(req,201,success(created,complete?"Profil relawan lengkap. Kamu sudah dapat mendaftar kegiatan.":"Profil dibuat. Lengkapi data wajib untuk dapat mendaftar kegiatan."));
   }
   if (path === "/api/me/volunteer-profile" && req.method === "PATCH") {
     const input = await body(req), patch = {};

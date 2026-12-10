@@ -178,25 +178,72 @@ function renderRoute() {
       return;
     }
     const headers = { "Authorization": "Bearer " + token, "Accept": "application/json" };
-    Promise.all([
-      fetch(apiBase + "/api/auth/me", { headers, cache: "no-store" }),
-      fetch(apiBase + "/api/me/applications", { headers, cache: "no-store" }),
-      fetch(apiBase + "/api/me/donations", { headers, cache: "no-store" })
-    ]).then(async responses => {
+    const loadDashboard = async () => {
+      const paths = ["/api/auth/me","/api/me/applications","/api/me/donations","/api/me/volunteer-profile"];
+      const responses = await Promise.all(paths.map(path => fetch(apiBase + path, { headers, cache: "no-store" })));
       const parsed = await Promise.all(responses.map(response => response.json()));
-      if (responses.some((response, index) => !response.ok || !parsed[index].success)) {
-        throw new Error("Sesi tidak berlaku. Silakan masuk kembali.");
-      }
+      if (responses.some((response,index) => !response.ok || !parsed[index].success)) throw new Error("Sesi tidak berlaku. Silakan masuk kembali.");
       const user = parsed[0].data.user;
       const applications = Array.isArray(parsed[1].data) ? parsed[1].data : [];
       const donations = Array.isArray(parsed[2].data) ? parsed[2].data : [];
+      const profile = parsed[3].data;
+      const clean = value => String(value || "").replace(/[<>&"]/g, "");
+      const profileSection = profile
+        ? '<div class="empty-panel"><h3>Profil relawan</h3><p class="page-lead">Status: <b>' + clean(profile.status) + '</b></p>' +
+          '<button class="button button-paper" id="editVolunteerProfile" type="button">Lengkapi / ubah profil</button></div>'
+        : '<div class="empty-panel"><h3>Mulai sebagai relawan</h3><p class="page-lead">Lengkapi profil relawan untuk mendaftar kegiatan.</p><button class="button button-primary" id="createVolunteerProfile" type="button">Buat profil relawan</button></div>';
       target.innerHTML =
-        '<h3>Halo, ' + String(user.name || "Teman Kita Nyala").replace(/[<>&"]/g, "") + '.</h3>' +
+        '<h3>Halo, ' + clean(user.name || "Teman Kita Nyala") + '.</h3>' +
         '<div class="dashboard-grid"><div class="dash-tile"><b>' + applications.length + '</b><span>Pendaftaran aktivitas</span></div>' +
         '<div class="dash-tile"><b>' + donations.length + '</b><span>Riwayat donasi</span></div>' +
         '<div class="dash-tile"><b>' + applications.filter(item => item.status === "COMPLETED").length + '</b><span>Aktivitas selesai</span></div></div>' +
-        '<div class="empty-panel"><h3>Perjalanan kontribusimu</h3><p class="page-lead">Status pendaftaran dan riwayat donasimu akan terus diperbarui dari backend.</p><a class="text-link" href="#/aktivitas">Jelajahi kegiatan <span aria-hidden="true">↗</span></a></div>';
-    }).catch(error => {
+        profileSection +
+        '<div class="empty-panel"><h3>Perjalanan kontribusimu</h3><p class="page-lead">Status pendaftaran dan riwayat donasimu diperbarui dari backend.</p><a class="text-link" href="#/aktivitas">Jelajahi kegiatan <span aria-hidden="true">↗</span></a></div>' +
+        '<div id="volunteerProfileEditor"></div>';
+      const openProfile = () => {
+        const editor = document.getElementById("volunteerProfileEditor");
+        const saved = profile || {};
+        editor.innerHTML = '<form class="form-card" id="volunteerProfileForm"><h3>Profil relawan</h3>' +
+          '<label for="vpBio">Ceritakan sedikit tentang dirimu (min. 20 karakter)</label><textarea id="vpBio" name="bio" required minlength="20" rows="4">' + clean(saved.bio) + '</textarea>' +
+          '<label for="vpCity">Kota domisili</label><input id="vpCity" name="city" required value="' + clean(saved.city) + '">' +
+          '<label for="vpBirthDate">Tanggal lahir</label><input id="vpBirthDate" name="birth_date" type="date" required value="' + clean(saved.birth_date) + '">' +
+          '<label for="vpAvailability">Ketersediaan waktu</label><input id="vpAvailability" name="availability" required placeholder="Contoh: Akhir pekan" value="' + clean(saved.availability) + '">' +
+          '<label for="vpGender">Jenis kelamin (opsional)</label><select id="vpGender" name="gender"><option value="">Tidak diisi</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>' +
+          '<button class="button button-primary" type="submit">Simpan profil</button><p id="vpMessage" class="page-lead" style="font-size:10px;margin-top:12px"></p></form>';
+        const gender = document.getElementById("vpGender");
+        if (gender && saved.gender) gender.value = saved.gender;
+        document.getElementById("volunteerProfileForm").addEventListener("submit", async event => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const payload = {
+            bio:String(form.get("bio") || "").trim(),
+            city:String(form.get("city") || "").trim(),
+            birth_date:String(form.get("birth_date") || ""),
+            availability:String(form.get("availability") || "").trim(),
+            gender:String(form.get("gender") || "")
+          };
+          const message = document.getElementById("vpMessage");
+          message.textContent = "Menyimpan profil…";
+          try {
+            const path = "/api/me/volunteer-profile";
+            const response = await fetch(apiBase + path, {
+              method:profile ? "PATCH" : "POST", headers:Object.assign({},headers,{"Content-Type":"application/json"}),
+              body:JSON.stringify(payload), cache:"no-store"
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result?.error?.message || "Profil belum dapat disimpan.");
+            toast(result.message || "Profil relawan berhasil disimpan.");
+            await loadDashboard();
+          } catch (error) { message.textContent = error.message; }
+        });
+      };
+      const createButton = document.getElementById("createVolunteerProfile");
+      const editButton = document.getElementById("editVolunteerProfile");
+      if (createButton) createButton.addEventListener("click",openProfile);
+      if (editButton) editButton.addEventListener("click",openProfile);
+      if (!profile) openProfile();
+    };
+    loadDashboard().catch(error => {
       sessionStorage.removeItem("kn_user_token");
       target.innerHTML = '<h3>' + String(error.message).replace(/[<>&"]/g, "") + '</h3><a class="button button-primary" href="#/login">Masuk kembali</a>';
     });

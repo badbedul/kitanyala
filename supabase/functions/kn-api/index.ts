@@ -102,6 +102,17 @@ function pager(url) {
 function safeUser(user) {
   return { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, status: user.status, created_at: user.created_at };
 }
+async function rateLimit(bucket, req, maxCount, windowSeconds) {
+  const ip = clean(req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0], 80);
+  if (!ip) throw new ApiError(429, "RATE_LIMITED", "Request tidak dapat divalidasi. Coba lagi nanti.");
+  const since = new Date(Date.now() - windowSeconds * 1000).toISOString();
+  const { count, error } = await db.from("audit_logs").select("id", { count:"exact", head:true })
+    .eq("action", "RATE_LIMIT_BUCKET").eq("ip_address", ip)
+    .contains("new_data", { bucket }).gte("created_at", since);
+  if (error) throw error;
+  if ((count || 0) >= maxCount) throw new ApiError(429, "RATE_LIMITED", "Terlalu banyak permintaan. Silakan coba lagi setelah beberapa saat.");
+  await audit(null, "RATE_LIMIT_BUCKET", "rate_limit", null, null, { bucket }, req);
+}
 async function audit(userId, action, entityType, entityId, oldData, newData, req) {
   const ip = clean((req.headers.get("x-forwarded-for") || "").split(",")[0], 80);
   const { error } = await db.from("audit_logs").insert({
@@ -188,7 +199,7 @@ const transitionConfig = {
   articles:{publish:["DRAFT","PUBLISHED"],archive:["PUBLISHED","ARCHIVED"]}
 };
 async function adminResource(req, url, user, parts) {
-  const resource = parts[3], id = parts[4], action = parts[5], config = resourceConfig[resource];
+  const resource = parts[2], id = parts[3], action = parts[4], config = resourceConfig[resource];
   if (!config) throw new ApiError(404, "NOT_FOUND", "Modul tidak ditemukan.");
   if (!id && req.method === "GET") return await listRows(resource, url);
   if (!id && req.method === "POST") {
@@ -239,6 +250,7 @@ async function route(req) {
   const path = url.pathname.replace(/^\/functions\/v1\/kn-api/, "").replace(/\/+$/, "") || "/";
   if (path === "/health" && req.method === "GET") return json(req, 200, success({ service:"Kita Nyala API", status:"ready", version:"1.0.0" }));
   if (path === "/api/auth/register" && req.method === "POST") {
+    await rateLimit("REGISTER", req, 5, 3600);
     const input = await body(req);
     const name = clean(input.name, 150), email = clean(input.email, 255).toLowerCase();
     const password = typeof input.password === "string" ? input.password : "";
@@ -257,6 +269,7 @@ async function route(req) {
     return json(req, 201, success({ user:safeUser(data), access_token:await signToken(data), token_type:"Bearer", expires_in:TOKEN_TTL }, "Akun berhasil dibuat."));
   }
   if (path === "/api/auth/login" && req.method === "POST") {
+    await rateLimit("LOGIN", req, 15, 900);
     const input = await body(req), email = clean(input.email, 255).toLowerCase();
     const { data: user, error } = await db.from("users").select("*").eq("email", email).maybeSingle();
     if (error) throw error;
@@ -269,7 +282,7 @@ async function route(req) {
   }
   if (path === "/api/site-config" && req.method === "GET") return json(req, 200, success(await siteConfig()));
 
-  const needsPrincipal = path.startsWith("/api/admin/") || path.startsWith("/api/me/") || path === "/api/auth/me" || path === "/api/auth/logout";
+  const needsPrincipal = path.startsWith("/api/admin/") || path.startsWith("/api/me/") || path === "/api/auth/me" || path === "/api/auth/logout" || /^\/api\/activities\/[0-9a-f-]+\/applications$/i.test(path);
   const user = needsPrincipal ? await principal(req) : null;
   if (path === "/api/auth/me" && req.method === "GET") return json(req, 200, success({ user:safeUser(user) }));
   if (path === "/api/auth/logout" && req.method === "POST") {
@@ -469,6 +482,7 @@ async function route(req) {
     return json(req,201,success(data));
   }
   if (path === "/api/donations" && req.method === "POST") {
+    await rateLimit("DONATION_CREATE", req, 10, 3600);
     const input = await body(req);
     let userId = null;
     const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i,"");
@@ -482,12 +496,14 @@ async function route(req) {
   }
   const paymentMatch = path.match(/^\/api\/donations\/([0-9a-f-]+)\/payment$/i);
   if (paymentMatch && req.method === "POST") {
+    await rateLimit("DONATION_PAYMENT", req, 15, 3600);
     const input = await body(req);
     const { error } = await db.rpc("kn_submit_donation_payment",{p_donation_id:paymentMatch[1],p_proof_ref:clean(input.proof_ref,300),p_reference:clean(input.reference,200)||null});
     if (error) throw error; return json(req,200,success({donation_id:paymentMatch[1],status:"PAYMENT_SUBMITTED"}));
   }
   const donationMatch = path.match(/^\/api\/donations\/([0-9a-f-]+)$/i);
   if (donationMatch && req.method === "GET") {
+    await rateLimit("DONATION_STATUS", req, 30, 3600);
     const { data,error } = await db.from("donations").select("id,campaign_id,amount,anonymous,status,created_at,verified_at").eq("id",donationMatch[1]).maybeSingle();
     if (error) throw error; if (!data) throw new ApiError(404,"NOT_FOUND","Donasi tidak ditemukan.");
     return json(req,200,success(data));

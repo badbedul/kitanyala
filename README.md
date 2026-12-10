@@ -31,3 +31,17 @@ Data program dalam `app.js` adalah data dummy untuk preview frontend. Login, reg
 2. Pilih **Deploy from a branch**.
 3. Pilih branch **main** dan folder **/(root)**.
 4. Simpan, lalu tunggu GitHub Pages menerbitkan situs.
+
+
+## Publikasi GitHub Pages
+
+Workflow otomatis sudah disiapkan di `.github/workflows/deploy-pages.yml` untuk menerbitkan folder root setiap ada push ke branch `main`.
+
+Langkah satu kali di GitHub:
+1. Buka **Settings → Pages** pada repository.
+2. Pada bagian **Build and deployment**, pilih **GitHub Actions** sebagai Source.
+3. Buka tab **Actions**, lalu pantau workflow **Deploy Kita Nyala to GitHub Pages**.
+
+Alamat situs setelah deployment berhasil: `https://badbedul.github.io/kitanyala/`.
+
+Jika deployment belum berjalan setelah Pages diaktifkan, jalankan workflow melalui **Actions → Deploy Kita Nyala to GitHub Pages → Run workflow**.

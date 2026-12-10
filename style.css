@@ -125,9 +125,8 @@ img { display: block; max-width: 100%; }
 /* Footer */
 .site-footer { padding: 57px max(5.5%, calc((100vw - var(--content))/2 + 38px)) 20px; background: var(--paper-light); }
 .social-col { min-width: 0; }
-.social-pending { display: flex; flex-direction: column; gap: 3px; color: var(--ink); font-size: 10px; }
-.social-pending small { color: var(--muted); font-size: 9px; line-height: 1.5; }
 .social-col > a { margin-top: 2px; }
+.social-col a span { color: var(--green); font-size: 10px; }
 .footer-main { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr; gap: 35px; padding-bottom: 45px; }
 .brand-footer { margin-bottom: 15px; }
 .footer-brand-block p { color: var(--muted); font-size: 10px; line-height: 1.8; }

@@ -124,7 +124,7 @@ function renderRoute() {
     document.getElementById("accountForm").addEventListener("submit", async event => {
       event.preventDefault();
       const message = document.getElementById("accountMessage");
-      const apiBase = String(window.KITA_NYALA_API_BASE_URL || "").replace(/\\/+$/, "");
+      const apiBase = String(window.KITA_NYALA_API_BASE_URL || "").replace(/\/+$/, "");
       if (!apiBase) {
         message.textContent = "Pendaftaran dan login belum dapat digunakan. Backend Kita Nyala sedang disiapkan.";
         return;
@@ -172,7 +172,7 @@ function renderRoute() {
       target.innerHTML = '<h3>Masuk untuk membuka dashboard.</h3><a class="button button-primary" href="#/login">Masuk ke akun</a>';
       return;
     }
-    const apiBase = String(window.KITA_NYALA_API_BASE_URL || "").replace(/\\/+$/, "");
+    const apiBase = String(window.KITA_NYALA_API_BASE_URL || "").replace(/\/+$/, "");
     if (!apiBase) {
       target.innerHTML = '<h3>Backend belum aktif.</h3><p class="page-lead">Dashboard akan tersedia setelah sistem backend dihubungkan.</p>';
       return;

@@ -1,0 +1,4 @@
+project_id = "kita-nyala"
+
+[functions.kn-api]
+verify_jwt = false

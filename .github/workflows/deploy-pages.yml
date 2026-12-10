@@ -27,6 +27,16 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble high-resolution Kita Nyala logo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          cat .logo-source/logo-*.b64 | tr -d '\n' | base64 --decode > assets/kita-nyala-logo.webp
+          test -s assets/kita-nyala-logo.webp
+          file assets/kita-nyala-logo.webp
+          rm -rf .logo-source
+
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -60,16 +60,23 @@ function pageShell(kicker, title, lead, body = "") {
 
 function accountForm(kind) {
   const registering = kind === "register";
-  return `<form class="form-card" id="accountForm">
-    <h3>${registering ? "Buat akun Kita Nyala" : "Selamat datang kembali"}</h3>
-    <p class="page-lead">${registering ? "Mulai perjalananmu untuk ikut bergerak." : "Masuk untuk melanjutkan kontribusimu."}</p>
-    ${registering ? '<label for="fullName">Nama lengkap</label><input id="fullName" name="name" required autocomplete="name" placeholder="Nama lengkap">' : ""}
-    <label for="email">Email</label><input id="email" name="email" required type="email" autocomplete="email" placeholder="nama@email.com">
-    <label for="password">Kata sandi</label><input id="password" name="password" required type="password" minlength="8" autocomplete="${registering ? "new-password" : "current-password"}" placeholder="Minimal 8 karakter">
-    ${registering ? '<label for="role">Peran yang diminati</label><select id="role" name="role"><option>Relawan</option><option>Donatur</option><option>Keduanya</option></select>' : ""}
-    <button class="button button-primary" type="submit">${registering ? "Daftar sekarang" : "Masuk"} <span aria-hidden="true">↗</span></button>
-    <p class="page-lead" style="font-size:10px;margin-top:15px">Ini masih demo tampilan. Pendaftaran dan login belum terhubung ke server.</p>
-  </form>`;
+  let markup = '<form class="form-card" id="accountForm">';
+  markup += '<h3>' + (registering ? 'Buat akun Kita Nyala' : 'Selamat datang kembali') + '</h3>';
+  markup += '<p class="page-lead">' + (registering ? 'Mulai perjalananmu untuk ikut bergerak.' : 'Masuk untuk melanjutkan kontribusimu.') + '</p>';
+  if (registering) {
+    markup += '<label for="fullName">Nama lengkap</label><input id="fullName" name="name" required autocomplete="name" placeholder="Nama lengkap">';
+    markup += '<label for="phone">Nomor WhatsApp (opsional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">';
+  }
+  markup += '<label for="email">Email</label><input id="email" name="email" required type="email" autocomplete="email" placeholder="nama@email.com">';
+  markup += '<label for="password">Kata sandi</label><input id="password" name="password" required type="password" minlength="10" autocomplete="' + (registering ? 'new-password' : 'current-password') + '" placeholder="Minimal 10 karakter">';
+  if (registering) {
+    markup += '<label for="passwordConfirmation">Ulangi kata sandi</label><input id="passwordConfirmation" name="password_confirmation" required type="password" minlength="10" autocomplete="new-password" placeholder="Ulangi kata sandi">';
+    markup += '<label class="terms-row"><input id="termsAccepted" name="terms_accepted" type="checkbox" required><span>Saya menyetujui ketentuan layanan dan kebijakan privasi Kita Nyala.</span></label>';
+  }
+  markup += '<button class="button button-primary" type="submit">' + (registering ? 'Daftar sekarang' : 'Masuk') + ' <span aria-hidden="true">↗</span></button>';
+  markup += '<p id="accountMessage" class="page-lead" style="font-size:10px;margin-top:15px">Akun terhubung ke sistem Kita Nyala setelah backend diaktifkan.</p>';
+  markup += '</form>';
+  return markup;
 }
 
 function renderRoute() {
@@ -114,16 +121,85 @@ function renderRoute() {
 
   if (route === "register" || route === "login") {
     app.innerHTML = pageShell("AKUN KITA NYALA", route === "register" ? "Mulai dari satu langkah baik." : "Selamat datang kembali.", "Akunmu nantinya menjadi ruang untuk mengelola aktivitas dan kontribusi.", accountForm(route));
-    document.getElementById("accountForm").addEventListener("submit", event => {
+    document.getElementById("accountForm").addEventListener("submit", async event => {
       event.preventDefault();
-      toast("Form demo. Fitur akun belum terhubung ke server.");
+      const message = document.getElementById("accountMessage");
+      const apiBase = String(window.KITA_NYALA_API_BASE_URL || "").replace(/\\/+$/, "");
+      if (!apiBase) {
+        message.textContent = "Pendaftaran dan login belum dapat digunakan. Backend Kita Nyala sedang disiapkan.";
+        return;
+      }
+      const values = new FormData(event.currentTarget);
+      const registering = route === "register";
+      const payload = {
+        email: String(values.get("email") || "").trim(),
+        password: String(values.get("password") || "")
+      };
+      if (registering) {
+        payload.name = String(values.get("name") || "").trim();
+        payload.phone = String(values.get("phone") || "").trim();
+        payload.password_confirmation = String(values.get("password_confirmation") || "");
+        payload.terms_accepted = document.getElementById("termsAccepted").checked;
+        payload.terms_version = "V1";
+        payload.privacy_version = "V1";
+      }
+      message.textContent = registering ? "Membuat akun…" : "Memeriksa akun…";
+      try {
+        const response = await fetch(apiBase + (registering ? "/api/auth/register" : "/api/auth/login"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload),
+          cache: "no-store"
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result?.error?.message || "Permintaan tidak berhasil.");
+        sessionStorage.setItem("kn_user_token", result.data.access_token);
+        message.textContent = registering ? "Akun berhasil dibuat. Membuka dashboard…" : "Berhasil masuk. Membuka dashboard…";
+        location.hash = "#/dashboard";
+      } catch (error) {
+        message.textContent = error.message || "Terjadi kesalahan. Coba lagi.";
+      }
     });
     return;
   }
 
   if (route === "dashboard") {
-    app.innerHTML = pageShell("RUANG KONTRIBUSIMU", "Semua perjalanan dimulai dari sini.", "Dashboard relawan akan memuat aktivitas, status pendaftaran, riwayat, dan sertifikat.",
-      '<div class="dashboard-grid"><div class="dash-tile"><b>0</b><span>Aktivitas diikuti</span></div><div class="dash-tile"><b>0</b><span>Pendaftaran berjalan</span></div><div class="dash-tile"><b>0</b><span>Sertifikat tersedia</span></div></div><div class="empty-panel"><h3>Aktivitasmu akan muncul di sini.</h3><a class="text-link" href="#/aktivitas">Jelajahi kegiatan <span aria-hidden="true">↗</span></a></div>');
+    app.innerHTML = pageShell("RUANG KONTRIBUSIMU", "Semua perjalanan dimulai dari sini.", "Pantau aktivitas, status pendaftaran, dan kontribusimu.",
+      '<div id="memberDashboard" class="empty-panel"><p class="page-lead">Memuat data akun…</p></div>');
+    const token = sessionStorage.getItem("kn_user_token") || "";
+    const target = document.getElementById("memberDashboard");
+    if (!token) {
+      target.innerHTML = '<h3>Masuk untuk membuka dashboard.</h3><a class="button button-primary" href="#/login">Masuk ke akun</a>';
+      return;
+    }
+    const apiBase = String(window.KITA_NYALA_API_BASE_URL || "").replace(/\\/+$/, "");
+    if (!apiBase) {
+      target.innerHTML = '<h3>Backend belum aktif.</h3><p class="page-lead">Dashboard akan tersedia setelah sistem backend dihubungkan.</p>';
+      return;
+    }
+    const headers = { "Authorization": "Bearer " + token, "Accept": "application/json" };
+    Promise.all([
+      fetch(apiBase + "/api/auth/me", { headers, cache: "no-store" }),
+      fetch(apiBase + "/api/me/applications", { headers, cache: "no-store" }),
+      fetch(apiBase + "/api/me/donations", { headers, cache: "no-store" })
+    ]).then(async responses => {
+      const parsed = await Promise.all(responses.map(response => response.json()));
+      if (responses.some((response, index) => !response.ok || !parsed[index].success)) {
+        throw new Error("Sesi tidak berlaku. Silakan masuk kembali.");
+      }
+      const user = parsed[0].data.user;
+      const applications = Array.isArray(parsed[1].data) ? parsed[1].data : [];
+      const donations = Array.isArray(parsed[2].data) ? parsed[2].data : [];
+      target.innerHTML =
+        '<h3>Halo, ' + String(user.name || "Teman Kita Nyala").replace(/[<>&"]/g, "") + '.</h3>' +
+        '<div class="dashboard-grid"><div class="dash-tile"><b>' + applications.length + '</b><span>Pendaftaran aktivitas</span></div>' +
+        '<div class="dash-tile"><b>' + donations.length + '</b><span>Riwayat donasi</span></div>' +
+        '<div class="dash-tile"><b>' + applications.filter(item => item.status === "COMPLETED").length + '</b><span>Aktivitas selesai</span></div></div>' +
+        '<div class="empty-panel"><h3>Perjalanan kontribusimu</h3><p class="page-lead">Status pendaftaran dan riwayat donasimu akan terus diperbarui dari backend.</p><a class="text-link" href="#/aktivitas">Jelajahi kegiatan <span aria-hidden="true">↗</span></a></div>';
+    }).catch(error => {
+      sessionStorage.removeItem("kn_user_token");
+      target.innerHTML = '<h3>' + String(error.message).replace(/[<>&"]/g, "") + '</h3><a class="button button-primary" href="#/login">Masuk kembali</a>';
+    });
     return;
   }
 

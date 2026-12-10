@@ -12,8 +12,8 @@ const modules = {
   campaigns:{title:"Kampanye donasi",path:"campaigns",columns:["title","target_amount","status"],fields:[["program_id","ID program","text",true],["title","Judul kampanye","text",true],["slug","Slug URL","text",true],["description","Deskripsi","textarea",true],["target_amount","Target dana","number",true],["start_date","Tanggal mulai","date"],["end_date","Tanggal selesai","date"]]},
   activities:{title:"Aktivitas relawan",path:"activities",columns:["title","location","start_at","status"],fields:[["program_id","ID program","text",true],["title","Judul aktivitas","text",true],["description","Deskripsi","textarea",true],["location","Lokasi","text"],["start_at","Waktu mulai","datetime-local",true],["end_at","Waktu selesai","datetime-local",true],["quota","Kuota (kosong = tanpa batas)","number"]]},
   articles:{title:"Artikel & cerita",path:"articles",columns:["title","category","status"],fields:[["title","Judul artikel","text",true],["slug","Slug URL","text",true],["excerpt","Ringkasan","textarea"],["content","Isi artikel","textarea",true],["cover_image_url","URL cover","url"],["category","Kategori","text"],["program_id","ID program (opsional)","text"]]},
-  donations:{title:"Donasi",path:"donations",columns:["donor_name","amount","status","created_at"],fields:[]},
-  applications:{title:"Pendaftaran relawan",path:"applications",columns:["activity_id","volunteer_id","status","applied_at"],fields:[]},
+  donations:{title:"Donasi",path:"donations",columns:["donor_name","amount","payment.method","payment.status","status","payment.proof_url"],fields:[]},
+  applications:{title:"Pendaftaran relawan",path:"applications",columns:["volunteer.user.name","volunteer.user.phone","activity.title","status","applied_at"],fields:[]},
   users:{title:"Pengguna",path:"users",columns:["name","email","role","status"],fields:[]},
   audit:{title:"Log aktivitas",path:"audit-logs",columns:["action","entity_type","created_at"],fields:[]}
 };
@@ -156,7 +156,8 @@ $("savePage").addEventListener("click",async()=>{
     await loadPages();
   } catch(error) {showNotice(error instanceof SyntaxError?"JSON tidak valid. Periksa tanda kurung dan koma.":error.message,true);}
 });
-function formatCell(value) {
+function formatCell(row, field) {
+  const value = field.split(".").reduce((current,key)=>current&&current[key]!==undefined?current[key]:null,row);
   if(value===null||value===undefined||value==="") return "—";
   if(typeof value==="object") return JSON.stringify(value);
   if(String(value).length>120) return String(value).slice(0,117)+"…";
@@ -174,7 +175,7 @@ async function loadResource() {
     const result=await api("/api/admin/"+path+"?limit=50");
     resourceCache=Array.isArray(result)?result:(result.data||[]);
     $("resourceRows").innerHTML=resourceCache.length?resourceCache.map((row)=>{
-      const cells=cfg.columns.map((col)=>"<td>"+escapeHtml(formatCell(row[col]))+"</td>").join("");
+      const cells=cfg.columns.map((col)=>"<td>"+escapeHtml(formatCell(row,col))+"</td>").join("");
       return "<tr>"+cells+"<td><div class=\"row-actions\">"+rowActions(row)+"</div></td></tr>";
     }).join(""):'<tr><td colspan="8" class="empty-state">Belum ada data.</td></tr>';
   } catch(error) {$("resourceRows").innerHTML='<tr><td colspan="8" class="empty-state">'+escapeHtml(error.message)+'</td></tr>';}

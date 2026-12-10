@@ -403,8 +403,41 @@ async function route(req) {
       if (error) throw error;
       return json(req,200,success({data:data||[],meta:{page,limit,total:count||0,total_pages:Math.ceil((count||0)/limit)}}));
     }
-    if (path === "/api/admin/donations" && req.method === "GET") return json(req,200,success(await listRows("donations",url)));
-    if (path === "/api/admin/applications" && req.method === "GET") return json(req,200,success(await listRows("applications",url)));
+    if (path === "/api/admin/donations" && req.method === "GET") {
+      const result = await listRows("donations",url);
+      const ids = result.data.map(row => row.id);
+      const { data: payments, error } = ids.length
+        ? await db.from("payments").select("id,donation_id,method,reference,proof_url,submitted_at,verified_at,status").in("donation_id",ids)
+        : { data:[], error:null };
+      if (error) throw error;
+      const map = new Map((payments || []).map(row => [row.donation_id,row]));
+      result.data = result.data.map(row => ({...row,payment:map.get(row.id)||null}));
+      return json(req,200,success(result));
+    }
+    if (path === "/api/admin/applications" && req.method === "GET") {
+      const result = await listRows("applications",url);
+      const volunteerIds = [...new Set(result.data.map(row => row.volunteer_id))];
+      const activityIds = [...new Set(result.data.map(row => row.activity_id))];
+      const [profileResult, activityResult] = await Promise.all([
+        volunteerIds.length ? db.from("volunteer_profiles").select("id,user_id,city").in("id",volunteerIds) : Promise.resolve({data:[],error:null}),
+        activityIds.length ? db.from("activities").select("id,title,location,start_at,end_at,program_id").in("id",activityIds) : Promise.resolve({data:[],error:null})
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (activityResult.error) throw activityResult.error;
+      const userIds = [...new Set((profileResult.data || []).map(row => row.user_id))];
+      const {data: users, error: userError} = userIds.length
+        ? await db.from("users").select("id,name,email,phone").in("id",userIds)
+        : {data:[],error:null};
+      if (userError) throw userError;
+      const profilesById = new Map((profileResult.data || []).map(row => [row.id,row]));
+      const activitiesById = new Map((activityResult.data || []).map(row => [row.id,row]));
+      const usersById = new Map((users || []).map(row => [row.id,row]));
+      result.data = result.data.map(row => {
+        const profile = profilesById.get(row.volunteer_id);
+        return {...row,volunteer:profile?{...profile,user:usersById.get(profile.user_id)||null}:null,activity:activitiesById.get(row.activity_id)||null};
+      });
+      return json(req,200,success(result));
+    }
     if (path === "/api/admin/audit-logs" && req.method === "GET") {
       const { page,limit,from,to } = pager(url);
       const { data,count,error } = await db.from("audit_logs").select("*",{count:"exact"}).order("created_at",{ascending:false}).range(from,to);
@@ -454,7 +487,7 @@ async function route(req) {
   }
   if (path === "/api/me/volunteer-profile" && req.method === "POST") {
     const input = await body(req);
-    const { data,error } = await db.from("volunteer_profiles").insert({user_id:user.id,bio:clean(input.bio,2000)||null,city:clean(input.city,100)||null}).select("*").single();
+    const { data,error } = await db.from("volunteer_profiles").insert({user_id:user.id,bio:clean(input.bio,2000)||null,city:clean(input.city,100)||null,availability:clean(input.availability,500)||null,birth_date:input.birth_date||null,gender:clean(input.gender,30)||null}).select("*").single();
     if (error && error.code === "23505") throw new ApiError(409,"VOLUNTEER_PROFILE_EXISTS","Profil relawan sudah dibuat.");
     if (error) throw error;
     await audit(user.id,"VOLUNTEER_PROFILE_CREATED","volunteer_profile",data.id,null,data,req);
@@ -463,8 +496,20 @@ async function route(req) {
   if (path === "/api/me/volunteer-profile" && req.method === "PATCH") {
     const input = await body(req), patch = {};
     for (const field of ["bio","photo_url","city","gender","birth_date","availability"]) if (input[field] !== undefined) patch[field] = input[field];
-    const { data,error } = await db.from("volunteer_profiles").update(patch).eq("user_id",user.id).select("*").single();
-    if (error) throw error; return json(req,200,success(data));
+    const { data: prior, error: priorError } = await db.from("volunteer_profiles").select("*").eq("user_id",user.id).maybeSingle();
+    if (priorError) throw priorError;
+    if (!prior) throw new ApiError(404,"VOLUNTEER_PROFILE_NOT_FOUND","Buat profil relawan terlebih dahulu.");
+    const { data: updated, error } = await db.from("volunteer_profiles").update(patch).eq("user_id",user.id).select("*").single();
+    if (error) throw error;
+    const complete = Boolean(updated.bio && updated.bio.trim().length >= 20 && updated.city && updated.birth_date && updated.availability);
+    let result = updated;
+    if (complete && updated.status === "REGISTERED") {
+      const { data: promoted, error: promoteError } = await db.from("volunteer_profiles").update({status:"PROFILE_COMPLETE"}).eq("id",updated.id).select("*").single();
+      if (promoteError) throw promoteError;
+      result = promoted;
+    }
+    await audit(user.id,"VOLUNTEER_PROFILE_UPDATED","volunteer_profile",result.id,prior,result,req);
+    return json(req,200,success(result,complete?"Profil relawan lengkap. Kamu sudah dapat mendaftar kegiatan.":"Profil disimpan. Lengkapi biodata, kota, tanggal lahir, dan ketersediaan."));
   }
   if (path === "/api/me/donations" && req.method === "GET") {
     const { data,error } = await db.from("donations").select("id,campaign_id,donor_name,amount,anonymous,status,created_at,verified_at").eq("user_id",user.id).order("created_at",{ascending:false});

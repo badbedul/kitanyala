@@ -50,3 +50,14 @@ Jika deployment belum berjalan setelah Pages diaktifkan, jalankan workflow melal
 ## Identitas visual
 - `assets/kita-nyala-logo.jpg` — logo resmi untuk header dan footer.
 - Slot TikTok dan WhatsApp pada footer disiapkan; tautan final menunggu ID akun dan link chat resmi.
+
+
+## Pengelolaan terpusat melalui backend
+
+- Panel admin: \`/admin/\`
+- Identitas visual: tema draft/publish di \`themes\` dan \`theme_settings\`.
+- Konfigurasi setiap halaman: \`page_settings\`.
+- Program, kampanye, kegiatan, artikel, pengguna, donasi, pendaftaran, dan audit log dibaca dari API.
+- Workflow GitHub Pages hanya mengunggah artefak website publik dari folder \`dist\`; folder database, migration, dan function backend tidak dipublikasikan.
+
+**Status aktivasi:** panel admin dan sambungan API sudah disiapkan di source code. Backend belum aktif sampai project database Kita Nyala dibuat, migration dijalankan, Edge Function dideploy, dan API URL diisi pada \`api-config.js\`.

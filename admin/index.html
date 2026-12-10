@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#127c2a">
+  <title>Admin — Kita Nyala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <img src="../assets/kita-nyala-logo.webp" alt="Logo Kita Nyala" class="login-logo">
+      <p class="eyebrow">RUANG PENGELOLA</p>
+      <h1>Masuk ke Admin</h1>
+      <p class="muted">Kelola tampilan, konten, program, dan operasional Kita Nyala.</p>
+      <label for="loginEmail">Email admin</label><input id="loginEmail" type="email" autocomplete="username" required>
+      <label for="loginPassword">Kata sandi</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+      <button type="submit" class="primary-btn">Masuk ke dashboard</button>
+      <p class="form-note" id="loginMessage">Gunakan akun yang memiliki role ADMIN.</p>
+    </form>
+  </section>
+
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="../"><img src="../assets/kita-nyala-logo.webp" alt=""><span>KITA NYALA<small>ADMINISTRATION</small></span></a>
+      <div class="admin-profile"><span class="avatar">KN</span><span><b id="adminName">Administrator</b><small id="adminEmail"></small></span></div>
+      <nav id="adminNav">
+        <button class="nav-item active" data-view="overview"><span>▦</span> Ikhtisar</button>
+        <button class="nav-item" data-view="appearance"><span>◐</span> Tampilan website</button>
+        <button class="nav-item" data-view="pages"><span>▤</span> Konten halaman</button>
+        <div class="nav-label">OPERASIONAL</div>
+        <button class="nav-item" data-view="programs"><span>◎</span> Program</button>
+        <button class="nav-item" data-view="campaigns"><span>♡</span> Kampanye donasi</button>
+        <button class="nav-item" data-view="activities"><span>↗</span> Aktivitas relawan</button>
+        <button class="nav-item" data-view="donations"><span>₨</span> Donasi</button>
+        <button class="nav-item" data-view="applications"><span>◷</span> Pendaftaran relawan</button>
+        <button class="nav-item" data-view="articles"><span>▧</span> Artikel & cerita</button>
+        <div class="nav-label">SISTEM</div>
+        <button class="nav-item" data-view="users"><span>♙</span> Pengguna</button>
+        <button class="nav-item" data-view="audit"><span>≡</span> Log aktivitas</button>
+      </nav>
+      <button class="logout-btn" id="logoutBtn">Keluar <span>↗</span></button>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar"><div><span class="eyebrow">PUSAT KENDALI KITA NYALA</span><h1 id="viewTitle">Ikhtisar</h1></div><a href="../" target="_blank" rel="noopener">Lihat website ↗</a></header>
+      <div class="notice hidden" id="notice" role="status"></div>
+
+      <section class="view active" id="view-overview">
+        <div class="welcome-row"><div><h2>Selamat datang, <span id="welcomeName">Admin</span>.</h2><p>Ringkasan aktivitas dan kondisi platform saat ini.</p></div><button class="outline-btn" id="refreshOverview">Perbarui data</button></div>
+        <div class="stats-grid" id="statsGrid"><div class="stat-card"><small>Memuat ringkasan</small><b>—</b></div></div>
+        <div class="section-card"><div class="section-heading"><div><h3>Pengelolaan terpusat</h3><p>Atur identitas visual, isi halaman, dan seluruh operasional dari satu tempat.</p></div></div>
+          <div class="module-grid">
+            <button data-view="appearance"><b>Tampilan website</b><span>Logo, warna, font, dan media sosial</span></button>
+            <button data-view="pages"><b>Konten halaman</b><span>Hero dan bagian halaman publik</span></button>
+            <button data-view="programs"><b>Program & kegiatan</b><span>Kelola program, kampanye, dan aktivitas</span></button>
+            <button data-view="donations"><b>Donasi & relawan</b><span>Verifikasi dan pengelolaan partisipasi</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-appearance">
+        <div class="section-card"><div class="section-heading"><div><h3>Identitas dan tampilan</h3><p>Perubahan disimpan sebagai draft tema. Website memakai tema setelah dipublikasikan.</p></div><span class="status-pill" id="themeStatus">Belum dimuat</span></div>
+          <div class="form-grid">
+            <label>Nama website<input id="brandName" value="Kita Nyala"></label>
+            <label>URL logo<input id="logoUrl" value="assets/kita-nyala-logo.webp"></label>
+            <label>Warna utama<input id="primaryColor" type="color" value="#127c2a"></label>
+            <label>Warna gelap<input id="darkColor" type="color" value="#123f2a"></label>
+            <label>Warna latar<input id="surfaceColor" type="color" value="#fbfaf6"></label>
+            <label>Warna teks<input id="textColor" type="color" value="#1e3026"></label>
+            <label>Font judul<input id="headingFont" value="DM Serif Display"></label>
+            <label>Font isi<input id="bodyFont" value="Manrope"></label>
+            <label>Instagram<input id="instagramUrl" type="url" value="https://www.instagram.com/kita.nyala/"></label>
+            <label>TikTok<input id="tiktokUrl" type="url" value="https://www.tiktok.com/@kita.nyala"></label>
+            <label>WhatsApp<input id="whatsappUrl" type="url" value="https://wa.me/6281333007584"></label>
+            <label>Email CS<input id="csEmail" type="email" value="halo@kitanyala.id"></label>
+          </div>
+          <div class="form-actions"><button class="outline-btn" id="saveTheme">Simpan draft</button><button class="primary-btn" id="publishTheme">Publikasikan tampilan</button></div>
+          <p class="help-text">Pengaturan ini hanya mengubah properti tampilan yang diizinkan. Routing dan hak akses tidak dapat diubah dari editor tema.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-pages">
+        <div class="section-card"><div class="section-heading"><div><h3>Konten halaman publik</h3><p>Konten disimpan sebagai konfigurasi JSON dan dibaca website melalui API.</p></div></div>
+          <div class="page-editor-toolbar"><label>Pilih halaman<select id="pageKey"><option value="homepage">Beranda</option><option value="about">Tentang kami</option><option value="program">Program</option><option value="donation">Donasi</option><option value="volunteer">Relawan</option><option value="activities">Aktivitas</option><option value="stories">Cerita</option><option value="dashboard">Dashboard</option></select></label><button class="outline-btn" id="loadPage">Muat konten</button></div>
+          <label class="json-label">Pengaturan halaman (JSON)<textarea id="pageJson" rows="18" spellcheck="false">{ "hero": { "eyebrow": "", "title": "", "lead": "" }, "intro": { "eyebrow": "", "statement": "" }, "closing": { "title": "", "lead": "" } }</textarea></label>
+          <div class="form-actions"><button class="primary-btn" id="savePage">Simpan konten halaman</button></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-resource">
+        <div class="section-card">
+          <div class="section-heading"><div><h3 id="resourceHeading">Data</h3><p id="resourceDescription">Data operasional terbaru dari backend.</p></div><div class="section-actions"><button class="outline-btn" id="refreshResource">Perbarui</button><button class="primary-btn" id="addResource">Tambah data</button></div></div>
+          <div class="table-wrap"><table><thead><tr id="resourceHead"></tr></thead><tbody id="resourceRows"><tr><td>Belum ada data.</td></tr></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="editorDialog">
+    <form method="dialog" class="editor-card" id="editorForm">
+      <div class="dialog-heading"><h2 id="editorTitle">Tambah data</h2><button class="dialog-close" value="cancel" aria-label="Tutup">×</button></div>
+      <div id="editorFields" class="editor-fields"></div>
+      <div class="form-actions"><button class="outline-btn" value="cancel">Batal</button><button class="primary-btn" id="saveResource" type="button">Simpan</button></div>
+    </form>
+  </dialog>
+
+  <script src="../api-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

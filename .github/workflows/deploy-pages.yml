@@ -37,10 +37,21 @@ jobs:
           file assets/kita-nyala-logo.webp
           rm -rf .logo-source
 
+      - name: Prepare public website artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+          cp index.html style.css app.js api-config.js site-runtime.js dist/
+          cp -R assets dist/assets
+          cp -R admin dist/admin
+          touch dist/.nojekyll
+
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
 
       - name: Deploy website
         id: deployment

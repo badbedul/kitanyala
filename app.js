@@ -92,7 +92,7 @@ function renderRoute() {
   }
 
   if (route === "program" && parts[1]) {
-    const selected = programs.find(item => item.id === Number(parts[1]));
+    const selected = programs.find(item => String(item.id) === String(parts[1]));
     if (selected) {
       app.innerHTML = pageShell(selected.category.toUpperCase(), selected.title, selected.desc,
         `<div class="empty-panel"><p><b>${selected.place}</b> · ${selected.date}</p><p>Contoh tampilan penggalangan: ${selected.raised} dari ${selected.goal}.</p><div class="progress-track"><span style="width:${selected.progress}%"></span></div><p class="page-lead">Data ini hanya contoh dan belum berasal dari program atau transaksi yang berjalan.</p><a class="button button-primary" href="#/donasi">Lihat informasi donasi <span aria-hidden="true">↗</span></a></div>`);
@@ -151,6 +151,12 @@ if (mobileMenu) {
 
 window.addEventListener("hashchange", () => {
   renderRoute();
+
+window.KITA_NYALA_SET_PROGRAMS = function (rows) {
+  if (!Array.isArray(rows) || !rows.length) return;
+  programs.splice(0, programs.length, ...rows);
+  renderRoute();
+};
   const nav = document.getElementById("mainNav");
   if (nav) nav.classList.remove("open");
   if (mobileMenu) mobileMenu.setAttribute("aria-expanded", "false");
